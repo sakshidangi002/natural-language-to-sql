@@ -1,0 +1,2 @@
+Table: Voyages
+Description:"Unique identifier for each voyage, includes vessel, owner, trade area, charterer, and operation type references, voyage dates for commencement and completion, cargo and port details, cost budgets and actuals for cleaning, idle time, and shore operations, remarks, merge details, and timestamps for creation, update, deletion, and active flag to indicate current voyage act

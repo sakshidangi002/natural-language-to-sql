@@ -1,0 +1,5 @@
+Table: VendorStatus
+Description:"Unique identifier for each vendor status entry, includes descriptive name representing the vendor’s current operational state or relationship status within the system."
+Columns:
+- VendorSatusId: integer (primary key)  Unique identifier for each vendor status (typo "Satus" should be "Status").
+- VendorStatusName: varchar  Name or description of the vendor status.g
