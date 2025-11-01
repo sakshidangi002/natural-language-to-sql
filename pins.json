@@ -1,5 +1,20 @@
 [
   {
+    "id": "pin_1761968840",
+    "timestamp": "2025-11-01T09:17:20.436402Z",
+    "database": "SQL Server",
+    "connection_uri": "mssql+pyodbc://sa:1234567@dev-softwiz-002:1433/MUR280824?driver=ODBC+Driver+17+for+SQL+Server&TrustServerCertificate=yes",
+    "sql": "SELECT YEAR(Voyages.VesselVoyageCompletedDate) AS Year, MONTH(Voyages.VesselVoyageCompletedDate) AS Month, SUM(HCEActual - HCEBudget) AS ExceededCost\nFROM Voyages\nJOIN HoldCleaningDetails ON Voyages.VesselId = HoldCleaningDetails.VesselId\nWHERE YEAR(Voyages.VesselVoyageCompletedDate) = 2024 AND HCEActual > HCEBudget\nGROUP BY YEAR(Voyages.VesselVoyageCompletedDate), MONTH(Voyages.VesselVoyageCompletedDate)\nORDER BY Year ASC, Month ASC;",
+    "question": "Show Total Hold Cleaning Costs month-wise in 2024 only for the months where budget was exceeded.",
+    "name": "Show Total Hold Cleaning Costs month-wise in 2024 only for the months where budget was exceeded.",
+    "preview_columns": [
+      "Year",
+      "Month",
+      "ExceededCost"
+    ],
+    "preview_rows": []
+  },
+  {
     "id": "pin_1760657103",
     "timestamp": "2025-10-17T04:55:03.479819Z",
     "database": "SQL Server",

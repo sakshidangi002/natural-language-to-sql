@@ -1,9 +1,9 @@
 from typing import Callable, Optional
-
 from chromadb import PersistentClient
 from langchain_chroma import Chroma
 from langchain.docstore.document import Document
 from langchain_ollama import OllamaEmbeddings
+from utils import hybrid_chunk_schema  # Import the hybrid chunking function from utils
 
 
 class VectorDBManager:
@@ -106,22 +106,8 @@ class VectorDBManager:
             self.schema_store.add_documents(schema_docs)
 
     def _parse_schema_into_chunks(self, schema_text: str) -> list[str]:
-        chunks = []
-        lines = schema_text.split('\n')
-        current_chunk = []
-        for line in lines:
-            line = line.strip()
-            if not line:
-                continue
-            if line.startswith('Table:'):
-                if current_chunk:
-                    chunks.append('\n'.join(current_chunk))
-                current_chunk = [line]
-            else:
-                current_chunk.append(line)
-        if current_chunk:
-            chunks.append('\n'.join(current_chunk))
-        return chunks
+        # Use the hybrid chunking function instead of the local version
+        return hybrid_chunk_schema(schema_text)
 
     def retrieve_schema_context(self, question: str, top_k: int = 5) -> str:
         if not self.schema_store:

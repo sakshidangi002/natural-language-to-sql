@@ -1,5 +1,6 @@
 import re
 from typing import Tuple, Dict, Set
+from langchain.text_splitter import RecursiveCharacterTextSplitter
 
 
 def contains_forbidden_statements(sql_query: str) -> bool:
@@ -151,5 +152,44 @@ def render_join_hints(schema_text: str) -> str:
         for from_col, target in sorted(rels[t]):
             lines.append(f"- {t}.{from_col} -> {target}")
     return "\n".join(lines)
+
+
+def hybrid_chunk_schema(schema_text: str) -> list[str]:
+    """
+    Hybrid chunking that combines structural (table-wise) and semantic (recursive) splitting.
+    Returns list of clean text chunks.
+    """
+    if not schema_text.strip():
+        return []
+
+    # 1️ Split by table definition first
+    table_chunks = re.split(r"(?i)(?=Table\s*:)", schema_text)
+    table_chunks = [chunk.strip() for chunk in table_chunks if chunk.strip()]
+
+    all_chunks = []
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=800,
+        chunk_overlap=100,
+        separators=["\n\n", "\n", ".", " "]
+    )
+
+    for t_chunk in table_chunks:
+        # 2️ Semantic sub-split for large table definitions
+        if len(t_chunk) > 1000:
+            sub_chunks = text_splitter.split_text(t_chunk)
+            all_chunks.extend(sub_chunks)
+        else:
+            all_chunks.append(t_chunk)
+
+    # 3️ Clean and deduplicate
+    seen = set()
+    unique_chunks = []
+    for chunk in all_chunks:
+        c = chunk.strip()
+        if c and c not in seen:
+            unique_chunks.append(c)
+            seen.add(c)
+
+    return unique_chunks
 
 

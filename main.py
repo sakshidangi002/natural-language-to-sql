@@ -17,9 +17,11 @@ import re
 import time
 from urllib.parse import quote_plus
 from typing import Callable, Optional
-from utils import render_join_hints
+from utils import render_join_hints, hybrid_chunk_schema
 import pandas as pd
 import numpy as np
+from vector_manager import VectorDBManager
+
 
 def test_connection(uri: str) -> tuple[bool, str]:
     if not uri:
@@ -32,50 +34,10 @@ def test_connection(uri: str) -> tuple[bool, str]:
     except Exception as e:
         return False, str(e)
 
-from vector_manager import VectorDBManager
 
 # -----------------------------
 # Unified Vector Store Manager (moved to vector_manager.py)
 # -----------------------------
-class VectorDBManager(VectorDBManager):
-    def __init__(self, db_path: str,
-                 schema_collection: str = "schema_collection",
-                 query_collection: str = "user_query_collection"):
-        super().__init__(db_path, schema_collection, query_collection)
-
-    # ---- Safe helpers to avoid Chroma "Nothing found on disk" errors ----
-    def _recreate_schema_store(self):
-        return super()._recreate_schema_store()
-
-    def _recreate_query_store(self):
-        return super()._recreate_query_store()
-
-    def _safe_get_meta(self, store, recreate: Optional[Callable] = None) -> dict | None:
-        return super()._safe_get_meta(store, recreate)
-
-    def _safe_similarity_search(self, store, text: str, k: int, recreate: Optional[Callable] = None):
-        return super()._safe_similarity_search(store, text, k, recreate)
-
-    def ingest_schema(self, schema_text: str, force: bool = False):
-        return super().ingest_schema(schema_text, force)
-    
-    def _parse_schema_into_chunks(self, schema_text: str) -> list[str]:
-        return super()._parse_schema_into_chunks(schema_text)
-
-    def retrieve_schema_context(self, question: str, top_k: int = 5) -> str:
-        return super().retrieve_schema_context(question, top_k)
-    
-    def get_schema_summary(self) -> str:
-        return super().get_schema_summary()
-
-    def retrieve_query_context(self, question: str, top_k: int = 6) -> str:
-        return super().retrieve_query_context(question, top_k)
-
-    def save_feedback(self, question: str, sql: str, feedback: str):
-        return super().save_feedback(question, sql, feedback)
-    
-    def get_positive_examples(self, question: str, top_k: int = 3) -> str:
-        return super().get_positive_examples(question, top_k)
 
 
 # -----------------------------
@@ -349,21 +311,7 @@ A: SELECT c.CargoName, COUNT(*) AS FailureCount
    GROUP BY c.CargoName
    ORDER BY FailureCount DESC;
 
-Q: List all costs incurred in 2024 include Idle time, idle bunker, shore cleaning gang, hold advisory, cleaning equipment, chemicals, consumables etc in order of lowest to highest.
-A: SELECT 'Idle Time Cost' AS CostType, SUM(ITCActual) AS TotalCost FROM Voyages WHERE YEAR(VesselVoyageCompletedDate) = 2024
-   UNION ALL
-   SELECT 'Idle Bunker Cost', SUM(ITBActual) FROM Voyages WHERE YEAR(VesselVoyageCompletedDate) = 2024
-   UNION ALL
-   SELECT 'Shore Cleaning Gang', SUM(SCGActual) FROM Voyages WHERE YEAR(VesselVoyageCompletedDate) = 2024
-   UNION ALL
-   SELECT 'Hold Advisory', SUM(SHAActual) FROM Voyages WHERE YEAR(VesselVoyageCompletedDate) = 2024
-   UNION ALL
-   SELECT 'Cleaning Equipment', SUM(HCEActual) FROM Voyages WHERE YEAR(VesselVoyageCompletedDate) = 2024
-   UNION ALL
-   SELECT 'Chemicals', SUM(HCCActual) FROM Voyages WHERE YEAR(VesselVoyageCompletedDate) = 2024
-   UNION ALL
-   SELECT 'Consumables', SUM(HCXActual) FROM Voyages WHERE YEAR(VesselVoyageCompletedDate) = 2024
-   ORDER BY TotalCost ASC;
+
 '''
     tables_list = _schema_allowed_tables(schema_text)
     join_hints = render_join_hints(schema_text)
